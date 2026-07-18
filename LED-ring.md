@@ -13,8 +13,8 @@ calls that one script, so the ring always reflects the true device state.
 | BLE provisioning | warm white | Pulse Medium |
 | No Wi-Fi or no Home Assistant | red | Pulse Medium |
 | Awake, waiting for speech | violet | solid |
-| Listening | magenta | **Listening effect** (default Pulse Medium) |
-| Thinking | violet | **Thinking effect** (default Pulse Slow) |
+| Listening | magenta | **Listening effect** (default Comet) |
+| Thinking | violet | **Thinking effect** (default Pulse Fast) |
 | Replying | violet | **Replying effect** (default Wipe) |
 | Timer counting down | violet | Pulse Slow |
 | Timer or alarm ringing | violet | Pulse Fast |
