@@ -38,7 +38,7 @@ Each offers the full effect list below. Changing one takes effect immediately, a
 the choice is remembered across reboots. **LED Ring Brightness** sets the ring
 brightness that every effect uses.
 
-## The 15 effects
+## The effect list: solid plus 14 animations
 
 | Effect | Kind |
 |---|---|

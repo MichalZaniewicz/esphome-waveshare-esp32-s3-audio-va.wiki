@@ -20,8 +20,8 @@ This wiki is the full guide. For a quick overview and the source, see the
 - **LED ring**: a single state machine drives it. Boot, no Wi-Fi, no HA,
   listening, thinking, replying, timer counting, ringing and volume changed are
   each a distinct colour or effect. Brightness and the animation for the
-  listening, thinking and replying phases are pickable from Home Assistant, from
-  15 effects.
+  listening, thinking and replying phases are pickable from Home Assistant:
+  solid plus 14 animations.
 - **Timers**: set by voice, with an on-ring countdown and a "Next timer" sensor
   in Home Assistant.
 - **Buttons**: the three onboard keys do volume down, play-pause, volume up.
@@ -37,7 +37,7 @@ This wiki is the full guide. For a quick overview and the source, see the
   entity.
 - **[Audio architecture](Audio-architecture)**: the shared-I2S two-bus design, in
   depth.
-- **[LED ring](LED-ring)**: the state machine and all 15 effects.
+- **[LED ring](LED-ring)**: the state machine and every ring effect.
 - **[Hardware](Hardware)**: pinout, I2C map and sourced gotchas.
 - **[Troubleshooting](Troubleshooting)**: boot loops, no sound, wake word, safe
   mode.
