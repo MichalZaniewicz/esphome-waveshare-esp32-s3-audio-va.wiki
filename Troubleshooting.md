@@ -52,6 +52,62 @@ with the firmware's `init_in_progress` flag so they only run after `on_boot`.
   leave the media player stuck "announcing", after which a wake word only stops
   that phantom announcement. This firmware avoids it by playing the boot chime
   only after the mic is clocking; do not move that logic earlier.
+- If the device reaches `STREAMING_MICROPHONE` and then stalls with no
+  `Starting STT by VAD` line, see
+  [Stuck in STREAMING_MICROPHONE, speech-to-text never starts](#stuck-in-streaming_microphone-speech-to-text-never-starts).
+
+## Stuck in STREAMING_MICROPHONE, speech-to-text never starts
+
+Symptom: the wake word is detected, the chime plays, the microphone starts and
+the device reaches `STREAMING_MICROPHONE`, then stalls. `Starting STT by VAD` and
+`STT by VAD end` never appear in the log. The session ends only on a second wake
+word or on the Home Assistant pipeline timeout (around five minutes).
+
+Two unrelated causes produce a near-identical log. Rule out the first before
+touching the second.
+
+### Home Assistant is HTTPS-only and the device cannot fetch audio
+
+If Home Assistant is served over HTTPS on port 8123 with a certificate that
+covers a public domain (a DuckDNS or Let's Encrypt hostname, say) but not the LAN
+address the device connects to, every announcement and text-to-speech fetch fails
+certificate verification. The pipeline never completes, so the device holds in
+`STREAMING_MICROPHONE`. The signature in the device log is:
+
+```
+esp-x509-crt-bundle: Failed to verify certificate
+esp-tls-mbedtls: mbedtls_ssl_handshake returned -0x3000
+HTTP_CLIENT: Connection failed, sock < 0
+```
+
+The media player validates the server certificate against a bundled CA set and
+cannot accept a certificate issued for a hostname while it is reaching Home
+Assistant by bare IP.
+
+Give the device a plain-HTTP path to Home Assistant:
+
+- Set the Home Assistant **Internal URL** (Settings, System, Network) to
+  `http://<home-assistant-ip>:8123` and leave the built-in HTTP server
+  unencrypted.
+- If the local network must use HTTPS, terminate TLS at a reverse proxy (the
+  Nginx Proxy Manager add-on, for example) and keep the Home Assistant `http:`
+  server plain behind it.
+
+Once the device can reach Home Assistant over plain HTTP the whole round trip
+works: chime, streaming, speech-to-text, response.
+
+### End-of-speech detection (VAD) closes the stream late or never
+
+End of speech is decided on the device by the `vad` model under
+`micro_wake_word`, not by Home Assistant. The `v1.0.0` defaults
+(`probability_cutoff: 0.50`, `sliding_window_size: 5`) are not reliable in every
+room: depending on the noise floor they either cut a speaker off after a short
+pause, or never fall below the threshold and hold the stream open until the Home
+Assistant timeout.
+
+Looser values are on the `beta` branch (`probability_cutoff: 0.3`,
+`sliding_window_size: 10`). To try them, set `ref: beta` in the `packages:`
+block, run **Clean Build Files**, then **Install**.
 
 ## Wake word is never detected
 

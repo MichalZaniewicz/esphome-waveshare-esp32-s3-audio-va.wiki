@@ -12,6 +12,15 @@ Only as much as your Assist pipeline does. The wake word runs entirely on the
 device. Speech-to-text, the conversation agent and text-to-speech are whatever you
 assign in Home Assistant, which can be fully local.
 
+### My Home Assistant only serves HTTPS. Does that matter?
+
+Yes. If the certificate does not cover the LAN address the device connects to,
+the device cannot fetch announcements or text-to-speech and the assistant stalls
+after the wake word, with `Failed to verify certificate` in the log. Point the
+Home Assistant Internal URL at `http://<ip>:8123`, or terminate TLS at a reverse
+proxy and keep the built-in HTTP server plain. See
+[Troubleshooting](Troubleshooting#stuck-in-streaming_microphone-speech-to-text-never-starts).
+
 ### Can I interrupt a reply by saying "stop"?
 
 Not reliably on this board. It has no acoustic echo cancellation reachable from
