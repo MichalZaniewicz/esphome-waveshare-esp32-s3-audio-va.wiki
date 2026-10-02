@@ -11,8 +11,8 @@ This wiki is the full guide. For a quick overview and the source, see the
 
 ## What it does
 
-- **Voice assistant**: on-device wake word (`alexa`, `okay_nabu`) via
-  `micro_wake_word`, the full Home Assistant Assist pipeline (STT, intent, TTS),
+- **Voice assistant**: on-device wake word via `micro_wake_word` (Alexa, Okay
+  Nabu, Hey Jarvis or Hey Mycroft, picked in Home Assistant), the full Home Assistant Assist pipeline (STT, intent, TTS),
   a wake beep and music ducking while it listens.
 - **Simultaneous music and announcements**: a mixer speaker blends the media and
   announcement pipelines, so an announcement ducks the music instead of fighting
@@ -27,8 +27,9 @@ This wiki is the full guide. For a quick overview and the source, see the
 - **Buttons**: the three onboard keys do volume down, play-pause, volume up.
 - **Boot chime**: a short sound once the device connects to Home Assistant,
   toggleable and swappable.
-- **Tunable live from Home Assistant**: microphone mute, mic gain, LED brightness
-  and wake-word sensitivity are entities, so there is no reflashing to tune it.
+- **Night mode**: one switch dims the ring and skips the wake beep and boot chime.
+- **Tunable live from Home Assistant**: the wake word, microphone mute, mic gain,
+  LED brightness and wake-word sensitivity are entities, so there is no reflashing to tune it.
 
 ## Where to go next
 
@@ -47,4 +48,4 @@ This wiki is the full guide. For a quick overview and the source, see the
 
 - A Waveshare ESP32-S3-AUDIO-Board.
 - Home Assistant with the ESPHome integration and an Assist pipeline.
-- ESPHome 2025.8.0 or newer.
+- ESPHome 2026.8.0 or newer.

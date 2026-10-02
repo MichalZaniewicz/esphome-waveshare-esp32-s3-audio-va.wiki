@@ -2,9 +2,17 @@
 
 ### Which wake words are supported?
 
-`alexa` and `okay_nabu`, both on-device via `micro_wake_word`. You can swap in
-other microWakeWord models by editing the `micro_wake_word:` block in
-`base/core.yaml`.
+Alexa (the default), Okay Nabu, Hey Jarvis and Hey Mycroft, all on-device via
+`micro_wake_word`. Pick the active one with the **Wake word** select on the
+device page in Home Assistant. Any slot can be replaced with another
+microWakeWord v2 model from your own config; see *Custom wake word models* in
+the README.
+
+### Two satellites react to the same wake word and one only beeps
+
+Home Assistant ignores a wake word it already heard within the last two seconds,
+on any device. When two satellites share a wake word and both hear you, the
+second one beeps and does nothing. Give each satellite a different **Wake word**.
 
 ### Does it need the cloud?
 
@@ -44,7 +52,7 @@ instead of using the `packages:` block.
 
 ### How do I pin a version so updates never surprise me?
 
-The example config already pins the `v1.0.0` tag. A pinned tag never moves, so
+The example config already pins the `v1.1.0` tag. A pinned tag never moves, so
 builds are reproducible. Bump the `ref:` to a newer tag when you want to update.
 See [Installation](Installation#updating).
 

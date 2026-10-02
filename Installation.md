@@ -4,7 +4,7 @@ The firmware is split in two: a small config file you keep locally
 (`waveshare-va.yaml`) and the always-on core (`base/core.yaml`), which is pulled
 from GitHub at compile time. You only ever edit the thin file.
 
-> Requires ESPHome 2025.8.0 or newer.
+> Requires ESPHome 2026.8.0 or newer.
 
 ## 1. Get the two local files
 
@@ -68,14 +68,14 @@ port, hold **BOOT** while plugging it in to force download mode.
 
 ## 5. Test
 
-Say **"Alexa"** (or **"OK Nabu"**). The ring should turn violet and you should
+Say **"Alexa"**. The ring should turn violet and you should
 hear the wake beep. Ask something, and the reply plays back through the speaker.
 
 If nothing happens, see [Troubleshooting](Troubleshooting).
 
 ## Updating
 
-The example config pins the `v1.0.0` release tag, so a build is reproducible. To
+The example config pins the `v1.1.0` release tag, so a build is reproducible. To
 move to a newer release:
 
 1. Change `ref:` in the `packages:` block of `waveshare-va.yaml` to a later tag,

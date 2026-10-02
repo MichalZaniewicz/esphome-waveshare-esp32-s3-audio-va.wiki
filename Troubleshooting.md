@@ -99,21 +99,28 @@ works: chime, streaming, speech-to-text, response.
 ### End-of-speech detection (VAD) closes the stream late or never
 
 End of speech is decided on the device by the `vad` model under
-`micro_wake_word`, not by Home Assistant. The `v1.0.0` defaults
+`micro_wake_word`, not by Home Assistant. The defaults
 (`probability_cutoff: 0.50`, `sliding_window_size: 5`) are not reliable in every
 room: depending on the noise floor they either cut a speaker off after a short
 pause, or never fall below the threshold and hold the stream open until the Home
 Assistant timeout.
 
-Looser values are on the `beta` branch (`probability_cutoff: 0.3`,
-`sliding_window_size: 10`). To try them, set `ref: beta` in the `packages:`
-block, run **Clean Build Files**, then **Install**.
+To try looser values, override them in your own config, then run **Clean Build
+Files** and **Install**:
+
+```yaml
+micro_wake_word:
+  vad:
+    probability_cutoff: 0.3
+    sliding_window_size: 10
+```
 
 ## Wake word is never detected
 
 - Check **Microphone Mute** is off.
 - Raise **Wake word sensitivity**.
-- Speak the wake word clearly: `alexa` or `okay_nabu`.
+- Check which word is selected under **Wake word** on the device page, and
+  speak it clearly.
 - Confirm the mic came up in the boot log (`ES7210 audio ADC`). If it did not,
   see the cold-boot note in [Hardware](Hardware).
 

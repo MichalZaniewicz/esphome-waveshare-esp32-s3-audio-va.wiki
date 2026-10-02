@@ -31,8 +31,12 @@ After the device is added, these appear under it. Grouped by what they do.
 |---|---|---|
 | Media player | media_player | Playback and volume. Exposed to Music Assistant. Clamped by `volume_min`/`volume_max`. |
 | Microphone Mute | switch | A true mute: the microphone hands every consumer a zero-filled buffer, so the wake word hears silence. The stream keeps running, so there is no restart. |
-| Mic gain (ES7210) | number | Analog mic gain, 0 to 37.5 dB in 1.5 dB steps (the chip's real granularity). |
-| Wake word sensitivity | select | Cutoffs for both wake words: Slightly / Moderately / Very sensitive. |
+| Mic gain (ES7210) | number | Analog mic gain, 0 to 36 dB in 3 dB steps (the chip's real granularity). |
+| Wake word | select | The active wake word: Alexa (default), Okay Nabu, Hey Jarvis or Hey Mycroft. Created by Home Assistant for every voice satellite; the choice is stored on the device. |
+| Wake word sensitivity | select | Slightly / Moderately / Very sensitive, each relative to the model's own default cutoff, or Custom to use the two threshold sliders. |
+| Wake word 1 threshold | number | Detection threshold for the `alexa` slot, 0.50 to 0.99. Used only when the sensitivity is Custom. Lower triggers more easily. |
+| Wake word 2 threshold | number | Same, for the `okay_nabu` slot. |
+| Night mode | switch | Dims the ring to Night LED Ring Brightness and skips the wake beep and boot chime. Replies, timers and the alarm are unaffected. |
 | Wake sound | switch | The beep played when a wake word is detected. |
 | Boot sound | switch | The chime played once on connect to Home Assistant. |
 | Amplifier | switch | Power to the Class-D amp. Off at boot and turned on automatically when playback starts; you normally leave it alone. |
@@ -43,6 +47,7 @@ After the device is added, these appear under it. Grouped by what they do.
 |---|---|---|
 | Status Ring | light | The 7-LED ring. Controllable, but the state machine repaints it, so manual changes are transient. |
 | LED Ring Brightness | number | Ring brightness, applied by every effect. |
+| Night LED Ring Brightness | number | Ring brightness while Night mode is on, 0.2 to 1.0. |
 | Listening effect | select | Ring animation while listening. See [LED ring](LED-ring). |
 | Thinking effect | select | Ring animation while thinking. |
 | Replying effect | select | Ring animation while replying. |
@@ -54,7 +59,7 @@ After the device is added, these appear under it. Grouped by what they do.
 | Next timer | sensor | Seconds left on the nearest voice timer. |
 | Next timer name | sensor | Name of that timer. |
 | Key1 / Key2 / Key3 | binary_sensor | The three onboard buttons (volume down, play-pause, volume up). |
-| Restart | button | Reboot. Disabled by default; enable it on the device page if you want it. |
+| Restart | button | Reboot. On a device added to Home Assistant before v1.1.0 the entity stays disabled until you enable it on the device page. |
 | Logger Level | select | ESPHome log verbosity. Disabled by default. |
 
 ### Hidden by default
