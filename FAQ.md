@@ -52,7 +52,7 @@ instead of using the `packages:` block.
 
 ### How do I pin a version so updates never surprise me?
 
-The example config already pins the `v1.1.0` tag. A pinned tag never moves, so
+The example config already pins the `v1.1.1` tag. A pinned tag never moves, so
 builds are reproducible. Bump the `ref:` to a newer tag when you want to update.
 See [Installation](Installation#updating).
 

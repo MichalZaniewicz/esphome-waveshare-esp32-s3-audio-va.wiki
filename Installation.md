@@ -75,7 +75,7 @@ If nothing happens, see [Troubleshooting](Troubleshooting).
 
 ## Updating
 
-The example config pins the `v1.1.0` release tag, so a build is reproducible. To
+The example config pins the `v1.1.1` release tag, so a build is reproducible. To
 move to a newer release:
 
 1. Change `ref:` in the `packages:` block of `waveshare-va.yaml` to a later tag,

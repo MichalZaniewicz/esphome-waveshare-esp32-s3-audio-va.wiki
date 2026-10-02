@@ -33,9 +33,8 @@ After the device is added, these appear under it. Grouped by what they do.
 | Microphone Mute | switch | A true mute: the microphone hands every consumer a zero-filled buffer, so the wake word hears silence. The stream keeps running, so there is no restart. |
 | Mic gain (ES7210) | number | Analog mic gain, 0 to 36 dB in 3 dB steps (the chip's real granularity). |
 | Wake word | select | The active wake word: Alexa (default), Okay Nabu, Hey Jarvis or Hey Mycroft. Created by Home Assistant for every voice satellite; the choice is stored on the device. |
-| Wake word sensitivity | select | Slightly / Moderately / Very sensitive, each relative to the model's own default cutoff, or Custom to use the two threshold sliders. |
-| Wake word 1 threshold | number | Detection threshold for the `alexa` slot, 0.50 to 0.99. Used only when the sensitivity is Custom. Lower triggers more easily. |
-| Wake word 2 threshold | number | Same, for the `okay_nabu` slot. |
+| Wake word sensitivity | select | Slightly / Moderately / Very sensitive, each relative to the model's own default cutoff, or Custom to use the threshold slider. |
+| Wake word threshold | number | Detection threshold for the active wake word, 0.50 to 0.99. Used only when the sensitivity is Custom. Lower triggers more easily. |
 | Night mode | switch | Dims the ring to Night LED Ring Brightness and skips the wake beep and boot chime. Replies, timers and the alarm are unaffected. |
 | Wake sound | switch | The beep played when a wake word is detected. |
 | Boot sound | switch | The chime played once on connect to Home Assistant. |
