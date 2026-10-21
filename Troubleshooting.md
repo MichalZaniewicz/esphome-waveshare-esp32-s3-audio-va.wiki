@@ -13,6 +13,19 @@ esphome run   waveshare-va.yaml
 In the dashboard: **Clean Build Files**, then **Install**. Skipping this is the
 single most common reason a build seems unchanged.
 
+## Build fails on ESPHome 2026.10: "invalid conversion from 'const esphome::audio::AudioFile*'"
+
+ESPHome 2026.10 made audio files `const`. Release 1.2.1 and later build on
+2026.10, and still on 2026.8 and 2026.9. If you see this error:
+
+1. Make sure the `packages:` block in `waveshare-va.yaml` uses `ref: main`, not
+   a release tag such as `v1.2.0` or older.
+2. If you added a local `!extend play_sound` workaround, remove it.
+3. Run **Clean Build Files**, then **Install** (or `esphome clean` and rebuild).
+
+Thanks to [@clemenszwerg](https://github.com/clemenszwerg) for tracking this
+down ([#11](https://github.com/MichalZaniewicz/esphome-waveshare-esp32-s3-audio-va/issues/11)).
+
 ## The device does not come back after flashing
 
 Right after an OTA reboot, the API port is closed for a few seconds while the
