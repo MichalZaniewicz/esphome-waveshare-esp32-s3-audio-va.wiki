@@ -50,12 +50,12 @@ maintained core is shared. To update, you just rebuild. If you
 prefer a fully local copy, download `base/core.yaml` and include it directly
 instead of using the `packages:` block.
 
-### How do I pin a version so updates never surprise me?
+### Should I pin a release tag instead of `main`?
 
-The example config tracks `main`. To pin a version instead, set `ref:` to a
-release tag such as `v1.2.1`. A tag never moves, so builds are reproducible. Bump
-the `ref:` to a newer tag when you want to update. See
-[Installation](Installation#pinning-a-release-instead).
+No. Use `ref: main`, as in the example config. `main` is what gets fixes, for
+example when a new ESPHome release changes something the firmware depends on.
+Release tags are snapshots and are never updated, so a config pinned to one
+stops getting fixes. See [Installation](Installation#updating).
 
 ### Can I run several of these?
 

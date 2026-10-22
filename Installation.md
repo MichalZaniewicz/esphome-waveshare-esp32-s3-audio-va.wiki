@@ -97,12 +97,9 @@ esphome run waveshare-va.yaml
 No clean build is needed. Older copies of the example config used
 `refresh: 1d`, which re-checks GitHub only once a day; change it to `0s`.
 
-### Pinning a release instead
-
-To update only when you choose to, set `ref:` to a release tag such as
-`v1.2.1`. ESPHome caches each `ref` separately, so bumping the tag always fetches
-a fresh copy. See the [releases](https://github.com/MichalZaniewicz/esphome-waveshare-esp32-s3-audio-va/releases)
-for the available tags.
+Keep `ref: main`. Release tags are snapshots and never receive fixes, so a
+config pinned to a tag stays on that version, including any build breakage from
+a newer ESPHome.
 
 ### After upgrading ESPHome itself
 
