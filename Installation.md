@@ -40,7 +40,7 @@ substitutions:
 ```
 
 Every field is explained in [Configuration](Configuration). The `packages:` block
-below pins the release; leave it as is for a stable build.
+below tracks `main` so you get fixes; leave it as is.
 
 ## 3. First flash over USB
 
