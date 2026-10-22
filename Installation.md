@@ -75,18 +75,45 @@ If nothing happens, see [Troubleshooting](Troubleshooting).
 
 ## Updating
 
-The example config pins the `v1.1.1` release tag, so a build is reproducible. To
-move to a newer release:
+The example config tracks `main` with `refresh: 0s`:
 
-1. Change `ref:` in the `packages:` block of `waveshare-va.yaml` to a later tag,
-   or to `main` to track the latest.
-2. Clear the package cache and rebuild:
+```yaml
+packages:
+  core:
+    url: https://github.com/MichalZaniewicz/esphome-waveshare-esp32-s3-audio-va
+    ref: main
+    files:
+      - base/core.yaml
+    refresh: 0s
+```
 
-   ```
-   esphome clean waveshare-va.yaml
-   esphome run   waveshare-va.yaml
-   ```
+Every build fetches the latest `main`, so updating is just **Install** in the
+dashboard, or:
 
-The `esphome clean` step matters: without it the old cached copy of the core is
-reused and your change is not picked up. In the dashboard the equivalent is
-**Clean Build Files** before **Install**.
+```
+esphome run waveshare-va.yaml
+```
+
+No clean build is needed. Older copies of the example config used
+`refresh: 1d`, which re-checks GitHub only once a day; change it to `0s`.
+
+### Pinning a release instead
+
+To update only when you choose to, set `ref:` to a release tag such as
+`v1.2.1`. ESPHome caches each `ref` separately, so bumping the tag always fetches
+a fresh copy. See the [releases](https://github.com/MichalZaniewicz/esphome-waveshare-esp32-s3-audio-va/releases)
+for the available tags.
+
+### After upgrading ESPHome itself
+
+Build files left over from the previous ESPHome version can make the next build
+fail with errors that have nothing to do with this firmware. ESPHome usually
+cleans them up on its own, but not always. If a build fails right after an
+ESPHome upgrade, clean once and rebuild:
+
+```
+esphome clean waveshare-va.yaml
+esphome run   waveshare-va.yaml
+```
+
+In the dashboard: **Clean Build Files**, then **Install**.

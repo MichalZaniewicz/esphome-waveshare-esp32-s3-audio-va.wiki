@@ -46,15 +46,16 @@ in your thin config. The board resamples playback to 16 kHz mono, so a small
 ### Why is the core pulled from GitHub instead of being one file?
 
 So you keep only a small config (`waveshare-va.yaml`) with your settings, and the
-maintained core is shared. To update, you bump one `ref:` and rebuild. If you
+maintained core is shared. To update, you just rebuild. If you
 prefer a fully local copy, download `base/core.yaml` and include it directly
 instead of using the `packages:` block.
 
 ### How do I pin a version so updates never surprise me?
 
-The example config already pins the `v1.1.1` tag. A pinned tag never moves, so
-builds are reproducible. Bump the `ref:` to a newer tag when you want to update.
-See [Installation](Installation#updating).
+The example config tracks `main`. To pin a version instead, set `ref:` to a
+release tag such as `v1.2.1`. A tag never moves, so builds are reproducible. Bump
+the `ref:` to a newer tag when you want to update. See
+[Installation](Installation#pinning-a-release-instead).
 
 ### Can I run several of these?
 

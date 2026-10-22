@@ -2,16 +2,25 @@
 
 ## A change I made was not picked up
 
-The core is pulled from GitHub and **cached**. After editing the `ref:` in
-`waveshare-va.yaml` (or after a new release), clear the cache before building:
+The core is pulled from GitHub and **cached**. Check `refresh:` in the
+`packages:` block of `waveshare-va.yaml`. With `refresh: 0s` every build fetches
+the latest version; with `refresh: 1d` (older copies of the example config) a
+new release is picked up only once the day has passed. Set it to `0s`.
+
+If the build still uses old code, clear the cache and rebuild:
 
 ```
 esphome clean waveshare-va.yaml
 esphome run   waveshare-va.yaml
 ```
 
-In the dashboard: **Clean Build Files**, then **Install**. Skipping this is the
-single most common reason a build seems unchanged.
+In the dashboard: **Clean Build Files**, then **Install**.
+
+## Build fails right after upgrading ESPHome
+
+Build files left over from the previous ESPHome version can break the next
+build. Run **Clean Build Files**, then **Install** (or `esphome clean` and
+rebuild). This is needed once per ESPHome upgrade, not for firmware updates.
 
 ## Build fails on ESPHome 2026.10: "invalid conversion from 'const esphome::audio::AudioFile*'"
 
