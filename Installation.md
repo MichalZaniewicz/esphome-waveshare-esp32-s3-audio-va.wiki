@@ -21,6 +21,9 @@ wifi_ssid: "YOUR_WIFI_SSID"
 wifi_password: "YOUR_WIFI_PASSWORD"
 ```
 
+More than one access point? See
+[Configuration](Configuration#multiple-wi-fi-networks).
+
 The native API is unencrypted by default (this is a LAN-only device). If you want
 encryption, enable it in the commented block in `base/core.yaml` and add the
 base64 key to `secrets.yaml` as well. See [Configuration](Configuration#api-encryption).

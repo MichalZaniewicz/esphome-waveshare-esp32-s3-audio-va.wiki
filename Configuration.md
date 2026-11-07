@@ -87,6 +87,48 @@ speaker; a 16 kHz mono file is the same on playback and far smaller.
 The wake beep and the timer-finished sound come from the Home Assistant Voice PE
 sound set, referenced by URL in `base/core.yaml`.
 
+## Multiple Wi-Fi networks
+
+The core config sets a single network from `wifi_ssid` and `wifi_password`. To
+give the device several access points, remove those two keys and add a
+`networks:` list in `waveshare-va.yaml` (it is merged into the core config).
+ESPHome does not accept `ssid:` and `networks:` in the same `wifi:` block, which
+is why the `!remove` lines are needed:
+
+```yaml
+wifi:
+  ssid: !remove
+  password: !remove
+  networks:
+    - ssid: !secret wifi_ssid_1
+      password: !secret wifi_password_1
+    - ssid: !secret wifi_ssid_2
+      password: !secret wifi_password_2
+```
+
+Add as many entries as you have access points. Inside `networks:` the keys are
+`ssid:` and `password:`; the secret names on the right can be anything.
+
+In `secrets.yaml`, keep `wifi_ssid` and `wifi_password` alongside the new
+entries. The core config references them when the package loads, before the
+`!remove` takes effect, so the build fails with `Secret 'wifi_ssid' not defined`
+without them. Any of your networks works there:
+
+```yaml
+wifi_ssid: "MainNetwork"
+wifi_password: "main-network-password"
+
+wifi_ssid_1: "MainNetwork"
+wifi_password_1: "main-network-password"
+wifi_ssid_2: "GarageNetwork"
+wifi_password_2: "garage-network-password"
+```
+
+The device scans at boot and joins the strongest network in range, whatever its
+position in the list. Keep `hidden_ssid: 'false'` unless one of the networks is
+hidden: `true` turns on `fast_connect`, which skips the scan and tries the
+networks in list order, so the strongest one is no longer picked.
+
 ## API encryption
 
 The native API is unencrypted by default, which is fine for a LAN-only device. To
