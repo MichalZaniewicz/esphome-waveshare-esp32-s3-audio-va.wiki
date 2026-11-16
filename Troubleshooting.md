@@ -35,6 +35,37 @@ ESPHome 2026.10 made audio files `const`. Release 1.2.1 and later build on
 Thanks to [@clemenszwerg](https://github.com/clemenszwerg) for tracking this
 down ([#11](https://github.com/MichalZaniewicz/esphome-waveshare-esp32-s3-audio-va/issues/11)).
 
+## Build fails with "Killed signal terminated program cc1plus"
+
+```
+xtensa-esp-elf-g++: fatal error: Killed signal terminated program cc1plus
+ninja: build stopped: subcommand failed.
+```
+
+The machine that runs ESPHome ran out of memory and the operating system killed
+the compiler. The firmware is fine. The wake word engine (`esp-tflite-micro`)
+has some heavy C++ files, and ESPHome compiles with one process per CPU core, so
+a host with little free RAM can run out: a Raspberry Pi 4 running Home
+Assistant, the ESPHome add-on and other add-ons is a typical case.
+
+Any of these helps:
+
+1. Limit ESPHome to one compiler process. Add this to `waveshare-va.yaml`
+   (it is merged into the core config), then **Clean Build Files** and
+   **Install**. The build is slower but needs much less memory.
+
+   ```yaml
+   esphome:
+     compile_process_limit: 1
+   ```
+
+2. Free memory while building: stop add-ons you do not need, or add swap.
+3. Build on a stronger machine, for example ESPHome in Docker on a PC, or a
+   remote build host, and flash the result over OTA.
+
+Thanks to [@Firespray-31](https://github.com/Firespray-31) for confirming this
+on a Raspberry Pi 4 ([#12](https://github.com/MichalZaniewicz/esphome-waveshare-esp32-s3-audio-va/issues/12)).
+
 ## The device does not come back after flashing
 
 Right after an OTA reboot, the API port is closed for a few seconds while the
