@@ -48,23 +48,33 @@ has some heavy C++ files, and ESPHome compiles with one process per CPU core, so
 a host with little free RAM can run out: a Raspberry Pi 4 running Home
 Assistant, the ESPHome add-on and other add-ons is a typical case.
 
-Any of these helps:
+Try these in order:
 
 1. Limit ESPHome to one compiler process. Add this to `waveshare-va.yaml`
    (it is merged into the core config), then **Clean Build Files** and
-   **Install**. The build is slower but needs much less memory.
+   **Install**. The build needs much less memory but takes far longer: about
+   an hour on a Raspberry Pi 4, with the other add-ons still running. This is
+   the fix confirmed to work.
 
    ```yaml
    esphome:
      compile_process_limit: 1
    ```
 
-2. Free memory while building: stop add-ons you do not need, or add swap.
-3. Build on a stronger machine, for example ESPHome in Docker on a PC, or a
-   remote build host, and flash the result over OTA.
+2. Build on a stronger machine and flash the result over OTA. The ESPHome
+   dashboard can pair with another dashboard on the same network (for example
+   ESPHome in Docker on a PC) and send the compile there, while the install
+   still runs from the original dashboard. See
+   [Send builds to another dashboard](https://github.com/esphome/device-builder/#send-builds-to-another-dashboard)
+   in the ESPHome docs.
+3. Add swap on the build host. Stopping other add-ons alone may not free
+   enough memory: on the Raspberry Pi 4 in
+   [#12](https://github.com/MichalZaniewicz/esphome-waveshare-esp32-s3-audio-va/issues/12)
+   the build still failed with most add-ons stopped.
 
-Thanks to [@Firespray-31](https://github.com/Firespray-31) for confirming this
-on a Raspberry Pi 4 ([#12](https://github.com/MichalZaniewicz/esphome-waveshare-esp32-s3-audio-va/issues/12)).
+Thanks to [@Firespray-31](https://github.com/Firespray-31) for confirming the
+cause and both fixes on a Raspberry Pi 4
+([#12](https://github.com/MichalZaniewicz/esphome-waveshare-esp32-s3-audio-va/issues/12)).
 
 ## The device does not come back after flashing
 
