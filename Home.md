@@ -36,6 +36,8 @@ This wiki is the full guide. For a quick overview and the source, see the
 - **[Installation](Installation)**: first flash, Home Assistant setup, updating.
 - **[Configuration](Configuration)**: every substitution and every Home Assistant
   entity.
+- **[Proactive questions](Proactive-questions)**: let automations ask something
+  out loud and act on the spoken answer, no wake word needed.
 - **[Audio architecture](Audio-architecture)**: the shared-I2S two-bus design, in
   depth.
 - **[LED ring](LED-ring)**: the state machine and every ring effect.

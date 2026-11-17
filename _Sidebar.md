@@ -4,6 +4,7 @@
 - [Installation](Installation)
 - [Configuration](Configuration)
 - [LED ring](LED-ring)
+- [Proactive questions](Proactive-questions)
 - [Audio architecture](Audio-architecture)
 - [Hardware](Hardware)
 - [Troubleshooting](Troubleshooting)
