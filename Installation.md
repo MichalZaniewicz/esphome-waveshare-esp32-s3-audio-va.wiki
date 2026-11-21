@@ -4,7 +4,7 @@ The firmware is split in two: a small config file you keep locally
 (`waveshare-va.yaml`) and the always-on core (`base/core.yaml`), which is pulled
 from GitHub at compile time. You only ever edit the thin file.
 
-> Requires ESPHome 2026.8.0 or newer.
+> Requires ESPHome 2026.11.0 or newer.
 
 ## 1. Get the two local files
 

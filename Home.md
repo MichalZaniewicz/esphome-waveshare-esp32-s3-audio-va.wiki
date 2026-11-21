@@ -38,7 +38,7 @@ This wiki is the full guide. For a quick overview and the source, see the
   entity.
 - **[Proactive questions](Proactive-questions)**: let automations ask something
   out loud and act on the spoken answer, no wake word needed.
-- **[Audio architecture](Audio-architecture)**: the shared-I2S two-bus design, in
+- **[Audio architecture](Audio-architecture)**: the TDM bus and echo cancellation, in
   depth.
 - **[LED ring](LED-ring)**: the state machine and every ring effect.
 - **[Hardware](Hardware)**: pinout, I2C map and sourced gotchas.
@@ -50,4 +50,4 @@ This wiki is the full guide. For a quick overview and the source, see the
 
 - A Waveshare ESP32-S3-AUDIO-Board.
 - Home Assistant with the ESPHome integration and an Assist pipeline.
-- ESPHome 2026.8.0 or newer.
+- ESPHome 2026.11.0 or newer.

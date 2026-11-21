@@ -31,7 +31,7 @@ I2C addresses: **ES8311 0x18**, **ES7210 0x40**, **TCA9555 0x20**,
 **PCF85063 0x51**.
 
 > The BCLK and LRCLK pins are shared between the DAC and the ADC. That single
-> shared clock pair is the reason for the two-bus audio design. See
+> shared clock pair is the reason the audio runs on one TDM bus. See
 > [Audio architecture](Audio-architecture).
 
 ## TCA9555 expander (0x20)

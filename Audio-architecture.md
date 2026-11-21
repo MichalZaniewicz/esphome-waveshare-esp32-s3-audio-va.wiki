@@ -8,83 +8,118 @@ audio section of `base/core.yaml`.
 ## The constraint: one shared I2S clock pair
 
 The **ES8311 (DAC, to the speaker)** and the **ES7210 (ADC, from the mics)** are
-wired to the **same BCLK (GPIO13) and LRCLK (GPIO14)** pins. Only one device can
-drive that clock pair.
+wired to the **same MCLK (GPIO12), BCLK (GPIO13) and LRCLK (GPIO14)** pins, with
+one data line each way. Only one device can drive that clock.
 
-On top of that, **ESPHome cannot run a single `i2s_audio` bus full-duplex**. If a
+On top of that, **stock `i2s_audio` cannot run a single bus full-duplex**. If a
 microphone and a speaker share one bus, each calls `i2s_new_channel` on the I2S
 port, and the second one fails at runtime with `Parent bus is busy`. The speaker
 then crackles or stays silent.
 
-So a naive "one bus, mic plus speaker" config does not work on this hardware.
+## The design: one TDM bus with echo cancellation
 
-## The design: two buses, mic as master
+The firmware runs **one full-duplex, four-slot TDM bus**, owned by the
+[aec_speexdsp](https://github.com/matt123p/esphome-aec) component (pinned to a
+fork, see below). It is a SpeexDSP acoustic echo canceller for ESPHome.
 
-The layout that works, entirely on stock ESPHome components (no patched `es8311`,
-no `force_master`):
+- The **ESP is the I2S master** and drives MCLK, BCLK and LRCLK.
+- The ES8311 and ES7210 use the **stock ESPHome drivers** and slave to that
+  clock. The ES7210 runs in its TDM mode (`tdm: true`), which first shipped in
+  **ESPHome 2026.11.0**.
+- Every 16 kHz frame carries the ES7210's **four inputs**: the two microphones,
+  **MIC3** (the board's analog loopback of the speaker output) and an unused
+  MIC4. The DAC plays from the same frame.
+- SpeexDSP takes one mic slot and the loopback slot, **cancels the device's own
+  playback** out of the mic signal, then applies noise suppression and gain
+  control. Wake word and Assist only hear the cleaned signal.
 
-- **Two `i2s_audio` buses** (two I2S ports) ride the shared GPIO13/14 pins, using
-  `allow_other_uses` so both may reference the same pins.
-- The **microphone bus is the I2S master**. It drives BCLK, LRCLK and MCLK.
-- The **speaker bus is a slave**. It reads the clock the mic bus produces, so it
-  never needs a port of its own to master.
-- The ES8311 and ES7210 are stock and both slave to the mic's clock.
+Because the echo reference and the mic share one clock, the canceller can line
+them up sample for sample. Two separate buses cannot give it that.
 
 ```yaml
-i2s_audio:
-  - id: i2s_input                 # mic bus = master (drives the shared clock)
-    i2s_mclk_pin: GPIO12
-    i2s_bclk_pin:  { number: GPIO13, allow_other_uses: true }
-    i2s_lrclk_pin: { number: GPIO14, allow_other_uses: true }
-  - id: i2s_output                # speaker bus = slave
-    i2s_bclk_pin:  { number: GPIO13, allow_other_uses: true }
-    i2s_lrclk_pin: { number: GPIO14, allow_other_uses: true }
+audio_adc:
+  - platform: es7210
+    id: adc_mic
+    bits_per_sample: 16bit
+    sample_rate: 16000
+    tdm: true
+    channel_gains: [24db, 24db, 30db, 0db]   # MIC3 = loopback, boosted
+
+aec_speexdsp:
+  id: aec
+  audio_adc: adc_mic
+  tdm_slots: 4
+  microphone_slots: [0]
+  reference_source: analog_slot
+  reference_slot: 1
+  frame_size: 128
+  filter_length: 512
 
 microphone:
-  - platform: i2s_audio
-    i2s_audio_id: i2s_input       # default primary role -> master
-    bits_per_sample: 16bit
+  - platform: aec_speexdsp
+    id: i2s_mics
+    aec_speexdsp_id: aec
 
 speaker:
-  - platform: i2s_audio
-    i2s_audio_id: i2s_output
-    i2s_mode: secondary           # slave to the mic's clock
+  - platform: aec_speexdsp
+    id: aec_speaker
+    aec_speexdsp_id: aec
+    audio_dac: es8311_dac    # HA volume and mute act on the DAC
 ```
 
-## Why the mic is the master
+## What it makes possible
 
-The microphone is **always capturing** for the wake word. As master it therefore
-drives BCLK, LRCLK and MCLK **continuously**, which is exactly what a slave
-speaker and the ES8311 DAC need to stay locked.
+- The **wake word works while music, a reply or the timer alarm plays**.
+- **Barge-in**: saying the wake word mid-reply stops the reply and starts a new
+  request.
+- **"Stop"**: a dedicated model, armed only while a reply, an announcement or a
+  timer alarm plays, ends it without starting a new request. See the
+  [FAQ](FAQ#can-i-interrupt-a-reply-by-saying-stop).
 
-The obvious alternative, making the **ES8311 the master** (a `force_master`-style
-patch that sets the codec's MSC bit), also produces a valid clock, but it feeds
-the ESP microphone a wrong-rate stream and the wake word stops working. The
-ESP-mastered, two-bus layout needs no patched component and keeps the wake word
-healthy.
+## Board-specific tuning
 
-## Why the mic is pinned to 16-bit
+- **Slot map.** Measured with the "AEC slot N level" diagnostic sensors: slots 0
+  and 2 follow room sound (the mics), slot 1 is silent except during playback
+  (the MIC3 loopback), slot 3 is dead. The canceller processes one mic, slot 0
+  by default (`aec_mic_slot`), which halves its CPU cost. Set `aec_mic_slot: '2'`
+  to use the other mic.
+- **Weak loopback.** At 0 dB a TTS reply reaches only about -50 dBFS on MIC3,
+  too quiet for the canceller to model the echo. MIC3 is boosted to 30 dB
+  (`aec_ref_gain`) and playback is attenuated by 12 dB before the DAC
+  (`aec_playback_gain_db`), which puts the reference near -20 dBFS with headroom.
+- **Internal RAM.** SpeexDSP keeps its state in internal RAM, which the S3 has
+  little of. Frame 256 / filter 1024 left about 10 KB free and the board
+  crash-looped; frame 128 / filter 512 (a 32 ms echo tail, plenty for a speaker
+  a few centimetres from the mics) leaves about 65 KB. DSP load is about 25%.
+- **Short playback ring.** The canceller's own playback buffer defaults to 4 s,
+  which made ducking, "stop" and barge-in take effect about 4 s late. The
+  firmware sets it to 0.5 s; the media player already buffers upstream.
+- **Mic gain.** The "Mic gain (ES7210)" slider writes the MIC1/MIC2 gain
+  registers directly, so the loopback gain never moves.
 
-The `i2s_audio` default is 32-bit. Because the mic bus is the master, it sets the
-frame's slot width for everyone. A 32-bit master frame against the 16-bit ES8311
-DAC doubles the bit clock the DAC expects, and playback comes out as noise.
-Pinning the mic to `bits_per_sample: 16bit` makes the master frame match the DAC,
-and audio is clean.
+## Why a fork of aec_speexdsp
 
-## Result
+The component is pinned to
+[MichalZaniewicz/esphome-aec](https://github.com/MichalZaniewicz/esphome-aec),
+which adds two changes on top of upstream v1.01:
 
-Simultaneous capture and playback on stock ESPHome: the wake word keeps listening
-while music or a reply plays, with no custom component and no clock fighting.
+- **16-byte aligned buffers.** The ESP32-S3's SIMD FFT needs them; with the
+  upstream 4-byte alignment it overwrote heap headers, which showed up as a
+  stalled API and then a `LoadProhibited` crash.
+- **A configurable playback ring** (`playback_buffer`, `playback_rebuffer`), for
+  the 4 s lag above.
 
-## No hardware AEC here
+## Without echo cancellation
 
-The board's ES7210 has an AEC loopback channel, but hardware acoustic echo
-cancellation is not reachable from stock ESPHome on this board (the vendor demo
-packs four 16-bit channels into two 32-bit I2S slots and unpacks them in
-software; ESPHome does not). This firmware uses a single mic channel and relies on
-ESPHome's software `noise_suppression_level` and `auto_gain` instead.
+On stock `i2s_audio` alone, the layout that works is **two buses** over the
+shared pins (with `allow_other_uses`): the **mic bus as the I2S master** (it
+always captures for the wake word, so the clock never stops), the **speaker bus
+as a slave** (`i2s_mode: secondary`), and the mic pinned to **16-bit** (the
+32-bit default doubles the bit clock the DAC expects, and playback comes out as
+noise). Making the ES8311 the master instead, with a `force_master`-style patch,
+feeds the ESP mic a wrong-rate stream that kills the wake word.
 
-The practical consequence: without AEC the mic hears the device's own speaker
-loudly, so a "stop" wake word to interrupt a reply is detected only weakly and too
-late to be useful. That feature was tried and removed. See the
-[FAQ](FAQ#can-i-interrupt-a-reply-by-saying-stop).
+That layout gives simultaneous capture and playback, but no echo reference: the
+mic hears the speaker far louder than the user, so the wake word fails over
+music and "stop" is detected too late to be useful. Firmware up to v1.2.1 used
+it.

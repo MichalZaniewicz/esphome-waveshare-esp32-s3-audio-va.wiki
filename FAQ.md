@@ -31,10 +31,13 @@ proxy and keep the built-in HTTP server plain. See
 
 ### Can I interrupt a reply by saying "stop"?
 
-Not reliably on this board. It has no acoustic echo cancellation reachable from
-stock ESPHome, so while a reply is playing the mic hears the speaker far louder
-than you, and a "stop" wake word is detected only weakly and too late. The feature
-was tried and removed. See [Audio architecture](Audio-architecture#no-hardware-aec-here).
+Yes. While a reply, an announcement or a timer alarm plays, saying **"Stop"**
+ends it without starting a new request. The `stop` model is armed only during
+those sounds, is not in the **Wake word** select and keeps its own threshold.
+
+To ask something else instead, say the wake word: the reply stops, the device
+beeps and listens again. Both work because the firmware cancels its own
+playback out of the mic. See [Audio architecture](Audio-architecture).
 
 ### Can I use my own boot sound?
 

@@ -12,19 +12,29 @@ calls that one script, so the ring always reflects the true device state.
 | Booting (Wi-Fi up) | violet | Rainbow Slow |
 | BLE provisioning | warm white | Pulse Medium |
 | No Wi-Fi or no Home Assistant | red | Pulse Medium |
-| Awake, waiting for speech | violet | solid |
-| Listening | magenta | **Listening effect** (default Comet) |
-| Thinking | violet | **Thinking effect** (default Pulse Fast) |
-| Replying | violet | **Replying effect** (default Wipe) |
-| Timer counting down | violet | Pulse Slow |
-| Timer or alarm ringing | violet | Pulse Fast |
+| Listening (awake, then speech detected) | ring colour | **Listening effect** (default Comet) |
+| Thinking | ring colour, dimmer | **Thinking effect** (default Pulse Fast) |
+| Replying | ring colour, dimmer | **Replying effect** (default Wipe) |
+| Timer counting down | ring colour, dimmer | Pulse Slow (off with **Timer countdown on ring**) |
+| Timer or alarm ringing | ring colour, dimmer | Pulse Fast |
 | Pipeline error | red | Pulse Fast |
+| Assistant not ready | red | Pulse Slow |
 | Volume changed | green | brief Pulse Fast, then back to state |
 | Idle | off | off |
 
-The three bold rows are the phases you can restyle from Home Assistant. The phase
-**colour is fixed** (so the ring still reads as listening / thinking / replying);
-only the animation changes.
+**Ring colour** is the accent colour picked in Home Assistant, violet by default.
+Listening uses it at 80% and the other rows at 60%, so listening stands out. The
+three bold rows are the phases you can restyle from Home Assistant; the animation
+changes, the colour stays the accent.
+
+## Ring colour
+
+The **Ring colour** entity on the device page is a colour picker. The chosen hue
+applies live to listening, thinking, replying, the timer countdown and the
+alarm, and is saved on the device. Its own on/off and brightness are ignored:
+**LED Ring Brightness** sets the brightness, and picking black falls back to
+violet. Red for errors or a lost connection, green for a volume change and the
+boot rainbow stay fixed so they keep their meaning.
 
 ## Picking effects from Home Assistant
 
@@ -56,7 +66,7 @@ brightness that every effect uses.
 | Rainbow Slow / Rainbow Fast | a rotating rainbow, two speeds |
 
 The four marked custom are `addressable_lambda` effects written for this project;
-the rest are ESPHome built-ins. Effects that follow the phase colour (solid,
+the rest are ESPHome built-ins. Effects that follow the ring colour (solid,
 pulses, Breathe, Wipe, Scan, Spinner, Comet) keep reading as the current phase;
 the rainbows, Fire and the twinkles use their own colours.
 

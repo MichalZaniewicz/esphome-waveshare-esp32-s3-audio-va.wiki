@@ -13,9 +13,23 @@ These are the only values most people touch. They sit at the top of
 |---|---|---|
 | `name` / `friendly_name` | `waveshare-va` / `Waveshare Voice` | Device name. Changing `name` re-creates every entity in Home Assistant. |
 | `posix_timezone` | `CET-1CEST,M3.5.0,M10.5.0/3` | Clock zone in POSIX form; the device has no IANA database. DST is automatic. Copy yours from the [posix_tz_db list](https://github.com/nayarsystems/posix_tz_db/blob/master/zones.csv). Home Assistant can also push a zone at runtime, which overrides this and is remembered. |
-| `volume_min` / `volume_max` | `0.4` / `0.8` | Media-player volume clamps (0.0 to 1.0). The onboard amp distorts near the top, so the usable window is limited. |
+| `volume_min` / `volume_max` | `0.5` / `0.8` | Media-player volume clamps (0.0 to 1.0). The onboard amp distorts near the top, and the bottom keeps the lowest slider positions audible. |
 | `hidden_ssid` | `false` | Set to `true` to enable `fast_connect` for a hidden SSID. |
 | `boot_sound_file` | bundled `startup.mp3` | The connect-to-HA chime. Any URL or local file; MP3, FLAC or WAV. See [Boot and wake sounds](#boot-and-wake-sounds). |
+| `timer_ring_pause_ms` | `2000` | Silence between repeats of the timer alarm, so the wake word or "Stop" can be heard in the gaps. |
+
+### Echo cancellation
+
+Not in the example config; add a line to its `substitutions:` only to change one.
+See [Audio architecture](Audio-architecture#board-specific-tuning).
+
+| Substitution | Default | What it does |
+|---|---|---|
+| `aec_mic_slot` | `0` | TDM slot of the mic the canceller processes. Set `'2'` to use the other mic, for example if the default one is weak or dead. |
+| `aec_ref_slot` | `1` | TDM slot of the speaker loopback (MIC3), the echo reference. |
+| `aec_ref_gain` | `30db` | ES7210 gain on the loopback channel. Lower it if "AEC reference peak" approaches 32767 at full volume. |
+| `aec_frame_size` / `aec_filter_length` | `128` / `512` | Canceller frame and echo tail in samples at 16 kHz. Larger values need more internal RAM, which the S3 is short of. |
+| `aec_playback_gain_db` | `-12` | Attenuation before the DAC and the echo reference, so the reference does not clip. Closer to 0 is louder but risks a clipped reference. |
 
 Pins, the audio format and the voice-assistant phase ids are substitutions too,
 but they live in `base/core.yaml` and you should not need them unless you are
@@ -50,6 +64,7 @@ After the device is added, these appear under it. Grouped by what they do.
 | Listening effect | select | Ring animation while listening. See [LED ring](LED-ring). |
 | Thinking effect | select | Ring animation while thinking. |
 | Replying effect | select | Ring animation while replying. |
+| Ring colour | light | Accent colour of the ring, violet by default. Only the hue is used. See [LED ring](LED-ring#ring-colour). |
 
 ### Timers, buttons, system
 
@@ -57,9 +72,13 @@ After the device is added, these appear under it. Grouped by what they do.
 |---|---|---|
 | Next timer | sensor | Seconds left on the nearest voice timer. |
 | Next timer name | sensor | Name of that timer. |
+| Timer countdown on ring | switch | Shows a running timer on the ring. Turn off to keep the ring dark, for example for a nap timer. |
 | Key1 / Key2 / Key3 | binary_sensor | The three onboard buttons (volume down, play-pause, volume up). |
 | Restart | button | Reboot. On a device added to Home Assistant before v1.1.0 the entity stays disabled until you enable it on the device page. |
 | Logger Level | select | ESPHome log verbosity. Disabled by default. |
+| AEC slot 0 to 3 level | sensor | Diagnostic. Level of each raw TDM slot, for checking which slots carry the mics and the loopback. |
+| AEC reference peak | sensor | Diagnostic. Peak of the echo reference; near 32767 means it clips, so lower `aec_ref_gain`. |
+| AEC raw slot | select | Diagnostic. Sends one raw TDM slot to the microphone instead of the cleaned signal, for bring-up only. |
 
 ### Hidden by default
 
