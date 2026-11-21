@@ -37,7 +37,7 @@ substitutions:
   name: waveshare-va
   friendly_name: "Waveshare Voice"
   posix_timezone: "CET-1CEST,M3.5.0,M10.5.0/3"   # your zone in POSIX form
-  volume_min: '0.4'
+  volume_min: '0.5'
   volume_max: '0.8'
   hidden_ssid: 'false'
 ```
@@ -103,6 +103,18 @@ No clean build is needed. Older copies of the example config used
 Keep `ref: main`. Release tags are snapshots and never receive fixes, so a
 config pinned to a tag stays on that version, including any build breakage from
 a newer ESPHome.
+
+### Upgrading to v1.3.0
+
+Upgrading from v1.2.x or older to v1.3.0 (echo cancellation) needs three
+changes, all listed under "Before you update" in the
+[CHANGELOG](https://github.com/MichalZaniewicz/esphome-waveshare-esp32-s3-audio-va/blob/main/CHANGELOG.md):
+
+1. Update ESPHome to **2026.11.0 or newer**, then clean and rebuild.
+2. Remove a `microphone:` block with `!extend i2s_mics` from `waveshare-va.yaml`
+   if you added one. To use the other mic, set `aec_mic_slot: '2'` instead.
+3. Change `volume_min: '0.4'` to `'0.5'` (or delete the line), or the bottom of
+   the volume slider is inaudible.
 
 ### After upgrading ESPHome itself
 
