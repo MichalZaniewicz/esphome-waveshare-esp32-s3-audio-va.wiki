@@ -18,6 +18,19 @@ These are the only values most people touch. They sit at the top of
 | `boot_sound_file` | bundled `startup.mp3` | The connect-to-HA chime. Any URL or local file; MP3, FLAC or WAV. See [Boot and wake sounds](#boot-and-wake-sounds). |
 | `timer_ring_pause_ms` | `2000` | Silence between repeats of the timer alarm, so the wake word or "Stop" can be heard in the gaps. |
 
+### Replies on another speaker
+
+| Substitution | Default | What it does |
+|---|---|---|
+| `external_media_player_id` | `media_player.none` | Home Assistant media player that spoken replies can go to. Any player that can play a URL works (Sonos, Google/Nest, Chromecast, Music Assistant). |
+| `tts_output_default` | `This device` | Boot default of the **TTS output** select. |
+| `external_tts_announce` | `true` | Sends the reply in announce mode, so music on that player pauses for it. Google Cast speakers do not resume a live radio stream afterwards; pointing `external_media_player_id` at the Music Assistant player for that speaker works better. Set `false` for players that refuse announce mode. |
+| `external_tts_text_entity` | `none` | For an Amazon Echo: sends the reply text, and the Echo says it in its own voice. Use its `notify.<echo>_speak` entity (Alexa Devices) or `media_player.<echo>` (Alexa Media Player from HACS). Not yet tested on a real Echo. |
+
+Turn on "Allow the device to perform Home Assistant actions" in the options of
+the ESPHome integration for this device, then pick where replies go with the
+**TTS output** select. Timer alarms and sounds stay on the board.
+
 ### Echo cancellation
 
 Not in the example config; add a line to its `substitutions:` only to change one.
@@ -50,9 +63,22 @@ After the device is added, these appear under it. Grouped by what they do.
 | Wake word sensitivity | select | Slightly / Moderately / Very sensitive, each relative to the model's own default cutoff, or Custom to use the threshold slider. |
 | Wake word threshold | number | Detection threshold for the active wake word, 0.50 to 0.99. Used only when the sensitivity is Custom. Lower triggers more easily. |
 | Night mode | switch | Dims the ring to Night LED Ring Brightness and skips the wake beep and boot chime. Replies, timers and the alarm are unaffected. |
-| Wake sound | switch | The beep played when a wake word is detected. |
+| Wake sound | switch | The beep played when a wake word is detected. Skipped while Home Assistant verifies the wake word, see [Wake word verification](#wake-word-verification). |
+| TTS output | select | Where spoken replies come out: This device, External player or Both. See [Replies on another speaker](#replies-on-another-speaker). |
+| Amp off when idle | switch | Makes the amplifier follow playback, for boards that hiss while idle. Adds a faint click at the start and end of each sound. Off by default. |
 | Boot sound | switch | The chime played once on connect to Home Assistant. |
 | Amplifier | switch | Power to the Class-D amp. Off at boot and turned on automatically when playback starts; you normally leave it alone. |
+
+### Wake word verification
+
+With Home Assistant's Voice Support (a Labs feature), Home Assistant listens to
+the wake word again and drops false triggers before Assist starts. Nothing needs
+setting on the device. It needs Home Assistant 2026.12 or newer and covers Okay
+Nabu, Hey Jarvis and Hey Mycroft, only when every active wake word is one of
+them, so it does nothing with Alexa.
+
+While it is active the wake beep is skipped, because it would play before Home
+Assistant has decided; the ring lights up right away instead.
 
 ### LED ring
 

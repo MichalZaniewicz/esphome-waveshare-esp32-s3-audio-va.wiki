@@ -22,6 +22,10 @@ This wiki is the full guide. For a quick overview and the source, see the
   each a distinct colour or effect. Brightness and the animation for the
   listening, thinking and replying phases are pickable from Home Assistant:
   solid plus 14 animations.
+- **Replies on another speaker**: spoken replies can go to any Home Assistant
+  media player, or to an Amazon Echo, instead of or as well as the board.
+- **Wake word verification**: with Home Assistant's Voice Support, false wake
+  words are dropped before Assist starts.
 - **Timers**: set by voice, with an on-ring countdown and a "Next timer" sensor
   in Home Assistant.
 - **Buttons**: the three onboard keys do volume down, play-pause, volume up.
@@ -50,4 +54,4 @@ This wiki is the full guide. For a quick overview and the source, see the
 
 - A Waveshare ESP32-S3-AUDIO-Board.
 - Home Assistant with the ESPHome integration and an Assist pipeline.
-- ESPHome 2026.11.0 or newer.
+- ESPHome 2026.12.1 or newer.

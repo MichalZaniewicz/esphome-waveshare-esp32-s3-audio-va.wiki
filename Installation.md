@@ -4,7 +4,7 @@ The firmware is split in two: a small config file you keep locally
 (`waveshare-va.yaml`) and the always-on core (`base/core.yaml`), which is pulled
 from GitHub at compile time. You only ever edit the thin file.
 
-> Requires ESPHome 2026.11.0 or newer.
+> Requires ESPHome 2026.12.1 or newer.
 
 ## 1. Get the two local files
 
@@ -110,11 +110,16 @@ Upgrading from v1.2.x or older to v1.3.0 (echo cancellation) needs three
 changes, all listed under "Before you update" in the
 [CHANGELOG](https://github.com/MichalZaniewicz/esphome-waveshare-esp32-s3-audio-va/blob/main/CHANGELOG.md):
 
-1. Update ESPHome to **2026.11.0 or newer**, then clean and rebuild.
+1. Update ESPHome to **2026.12.1 or newer**, then clean and rebuild.
 2. Remove a `microphone:` block with `!extend i2s_mics` from `waveshare-va.yaml`
    if you added one. To use the other mic, set `aec_mic_slot: '2'` instead.
 3. Change `volume_min: '0.4'` to `'0.5'` (or delete the line), or the bottom of
    the volume slider is inaudible.
+
+### Upgrading to v1.4.0
+
+From v1.3.0 the only requirement is ESPHome **2026.12.1 or newer**. Skip
+2026.12.0: it has a Wi-Fi bug that keeps boards from rejoining some routers.
 
 ### After upgrading ESPHome itself
 
