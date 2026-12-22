@@ -91,6 +91,7 @@ Assistant has decided; the ring lights up right away instead.
 | Thinking effect | select | Ring animation while thinking. |
 | Replying effect | select | Ring animation while replying. |
 | Ring colour | light | Accent colour of the ring, violet by default. Only the hue is used. See [LED ring](LED-ring#ring-colour). |
+| Listening colour / Thinking colour / Replying colour | light | Own colour for that phase. Off by default, which means it follows Ring colour. See [LED ring](LED-ring#a-colour-per-phase). |
 
 ### Timers, buttons, system
 

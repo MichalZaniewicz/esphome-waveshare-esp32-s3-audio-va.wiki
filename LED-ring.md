@@ -12,9 +12,9 @@ calls that one script, so the ring always reflects the true device state.
 | Booting (Wi-Fi up) | violet | Rainbow Slow |
 | BLE provisioning | warm white | Pulse Medium |
 | No Wi-Fi or no Home Assistant | red | Pulse Medium |
-| Listening (awake, then speech detected) | ring colour | **Listening effect** (default Comet) |
-| Thinking | ring colour, dimmer | **Thinking effect** (default Pulse Fast) |
-| Replying | ring colour, dimmer | **Replying effect** (default Wipe) |
+| Listening (awake, then speech detected) | listening or ring colour | **Listening effect** (default Comet) |
+| Thinking | thinking or ring colour, dimmer | **Thinking effect** (default Pulse Fast) |
+| Replying | replying or ring colour, dimmer | **Replying effect** (default Wipe) |
 | Timer counting down | ring colour, dimmer | Pulse Slow (off with **Timer countdown on ring**) |
 | Timer or alarm ringing | ring colour, dimmer | Pulse Fast |
 | Pipeline error | red | Pulse Fast |
@@ -24,8 +24,8 @@ calls that one script, so the ring always reflects the true device state.
 
 **Ring colour** is the accent colour picked in Home Assistant, violet by default.
 Listening uses it at 80% and the other rows at 60%, so listening stands out. The
-three bold rows are the phases you can restyle from Home Assistant; the animation
-changes, the colour stays the accent.
+three bold rows are the phases you can restyle from Home Assistant, both the
+animation and the colour (see [A colour per phase](#a-colour-per-phase)).
 
 ## Ring colour
 
@@ -35,6 +35,17 @@ alarm, and is saved on the device. Its own on/off and brightness are ignored:
 **LED Ring Brightness** sets the brightness, and picking black falls back to
 violet. Red for errors or a lost connection, green for a volume change and the
 boot rainbow stay fixed so they keep their meaning.
+
+## A colour per phase
+
+**Listening colour**, **Thinking colour** and **Replying colour** give a phase its
+own colour, for example blue, amber and green. They are off by default, and a
+phase whose picker is off follows **Ring colour**. Picking a colour turns the
+entity on; turn it off to go back. The timer countdown and the alarm always use
+**Ring colour**.
+
+Red is also the error colour and green the volume one, so a phase in either can
+look like that signal.
 
 ## Picking effects from Home Assistant
 
@@ -55,7 +66,7 @@ brightness that every effect uses.
 | solid | steady colour |
 | Pulse Slow / Pulse Medium / Pulse Fast | brightness pulse, three speeds |
 | Breathe | smooth sine fade (custom) |
-| Wipe | colour wipe around the ring |
+| Wipe | multicoloured wipe around the ring; fills and clears in the phase colour when the phase has its own |
 | Scan | a dot sweeping back and forth |
 | Spinner | a bright dot with a dim trailing pixel (custom) |
 | Comet | a head with an exponential fading tail (custom) |
@@ -66,9 +77,10 @@ brightness that every effect uses.
 | Rainbow Slow / Rainbow Fast | a rotating rainbow, two speeds |
 
 The four marked custom are `addressable_lambda` effects written for this project;
-the rest are ESPHome built-ins. Effects that follow the ring colour (solid,
-pulses, Breathe, Wipe, Scan, Spinner, Comet) keep reading as the current phase;
-the rainbows, Fire and the twinkles use their own colours.
+the rest are ESPHome built-ins, except the single-colour version of Wipe. Effects
+that follow the phase colour (solid, pulses, Breathe, Scan, Spinner, Comet,
+Twinkle) keep reading as the current phase; the rainbows, Fire, Fireworks and
+Random Twinkle use their own colours.
 
 ## Notes
 

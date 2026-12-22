@@ -19,9 +19,9 @@ This wiki is the full guide. For a quick overview and the source, see the
   it. Both are exposed to Music Assistant.
 - **LED ring**: a single state machine drives it. Boot, no Wi-Fi, no HA,
   listening, thinking, replying, timer counting, ringing and volume changed are
-  each a distinct colour or effect. Brightness and the animation for the
-  listening, thinking and replying phases are pickable from Home Assistant:
-  solid plus 14 animations.
+  each a distinct colour or effect. Brightness, plus the colour and
+  animation for the listening, thinking and replying phases, are pickable from
+  Home Assistant: solid plus 14 animations.
 - **Replies on another speaker**: spoken replies can go to any Home Assistant
   media player, or to an Amazon Echo, instead of or as well as the board.
 - **Wake word verification**: with Home Assistant's Voice Support, false wake
